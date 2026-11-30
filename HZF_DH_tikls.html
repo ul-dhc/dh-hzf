@@ -162,6 +162,8 @@ function rebuild(){
   needFit=true;
   if(typeof buildList==='function')buildList();
   $('c-dept').textContent=allNodes.filter(n=>n.vis&&n.kind==='dept').length;$('c-act').textContent=allNodes.filter(n=>n.vis&&n.kind==='act').length;$('c-kw').textContent=allNodes.filter(n=>n.vis&&n.kind==='kw').length;
+  // The unit filter also selects its root, so labels and active connections remain visible.
+  if(focusDept!=='all'&&nodes.get(focusDept)?.vis){select(nodes.get(focusDept));$('details').style.display='none';}
 }
 function clearHi(){closeFocus();$("isolateSelection").disabled=true;allNodes.forEach(n=>n.hi=undefined);$("showActivities").hidden=true;}
 
