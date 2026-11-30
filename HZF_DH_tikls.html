@@ -14,7 +14,7 @@
   #sidebar h1{font-size:15px;margin:0;padding:16px 16px 4px;line-height:1.3}
   #sidebar .sub{font-size:12px;color:var(--muted);padding:0 16px 12px}
   .section{padding:12px 16px;border-top:1px solid var(--border)}
-  .section h2{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin:0 0 8px}
+  .section h2,#focusThirdControl>span{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin:0 0 8px}
   .toggle{display:flex;align-items:center;gap:8px;font-size:13px;padding:3px 0;cursor:pointer}
   .swatch{width:14px;height:14px;border-radius:50%;flex:0 0 auto}
   .swatch.diamond{border-radius:2px;transform:rotate(45deg)}
@@ -29,7 +29,7 @@
   #isolateSelection[aria-pressed="true"]{background:#2563eb;color:#fff}
   #focusView{position:absolute;inset:96px 0 0;background:transparent;overflow:auto;z-index:3}
   #focusView[hidden]{display:none}
-  #focusView svg{display:block}
+  #focusView svg{display:block;max-width:none;margin:0 auto}
   #main.is-focused #net{opacity:.2;filter:grayscale(1)}
   #net{width:100%;height:100%;display:block;cursor:grab} #net.grabbing{cursor:grabbing}
   #details{position:absolute;right:16px;top:16px;width:290px;max-height:calc(100% - 32px);overflow-y:auto;background:var(--panel);border:1px solid var(--border);border-radius:10px;padding:14px 16px;box-shadow:0 6px 24px rgba(0,0,0,.12);display:none;font-size:13px;z-index:6}
@@ -78,7 +78,7 @@ a,a:visited{color:#2563eb}select,.btn,.lg,#details,#zoom button,#collapseR,#reop
     <button id="reopenR" type="button" aria-controls="rpanel" aria-expanded="false">☰ Atvērt aktivitāšu sarakstu</button>
     <button id="isolateSelection" type="button" disabled aria-pressed="false" title="Vispirms izvēlieties mezglu tīklā"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5"/><circle cx="12" cy="12" r="4"/></svg><span>Izcelt atlasi</span></button>
     <div style="margin:0 16px 16px"><button class="btn" id="copySelection" type="button" style="width:100%;margin:0;display:flex;align-items:center;justify-content:center;gap:8px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-2 2m3 6a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l2-2"/></svg><span>Kopēt saiti uz atlasi</span></button><input id="selectionLink" type="text" readonly hidden aria-label="Saite uz atlasi" style="width:100%;box-sizing:border-box;margin-top:8px;padding:8px;border:1px solid #cbd5e1;font:12px inherit"><div id="copyStatus" role="status" style="font-size:12px;margin-top:6px;color:#64748b"></div></div>
-    <label id="focusThirdControl" style="display:none;flex-direction:column;gap:8px;margin:0 16px 16px">Saikņu skats<select id="connectionView" aria-label="Saikņu skats"></select></label>
+    <label id="focusThirdControl" style="display:none;flex-direction:column;gap:8px;margin:0 16px 16px"><span>Saikņu skats</span><select id="connectionView" aria-label="Saikņu skats"></select></label>
     <div class="section offer-nav"><h2>Piedāvājums</h2><a href="HZF_DH_piedavajums.html?sadala=studies">Studijas un mācības →</a><a href="HZF_DH_piedavajums.html?sadala=projects">Projekti →</a><a href="HZF_DH_piedavajums.html?sadala=resources">Resursi un rīki →</a></div><div class="section"><h2>Izkārtojums</h2>
       <label class="toggle"><input type="radio" name="layout" value="hier" checked> Hierarhisks (trīs kolonnas)</label>
       <label class="toggle"><input type="radio" name="layout" value="force"> Spēka (brīvs)</label>
@@ -329,7 +329,7 @@ document.querySelectorAll('input[name=layout]').forEach(r=>r.addEventListener('c
 $('t-rel').addEventListener('change',()=>{});
 $('deptFocus').addEventListener('change',e=>{focusDept=e.target.value;rebuild();});
 $('reset').addEventListener('click',()=>{$('t-dept').checked=$('t-act').checked=$('t-kw').checked=true;$('t-rel').checked=false;TYPES.forEach(t=>typeState[t]=true);document.querySelectorAll('#typeFilters input').forEach(c=>c.checked=true);focusDept='all';$('deptFocus').value='all';selected=null;clearHi();$('details').style.display='none';rebuild();});
-function zoomAtCenter(f){const w=toWorld(W/2,H/2);scale=Math.max(.12,Math.min(4,scale*f));tx=W/2-w.x*scale;ty=H/2-w.y*scale;}$('zin').onclick=()=>zoomAtCenter(1.2);$('zout').onclick=()=>zoomAtCenter(1/1.2);$('zfit').onclick=()=>{needFit=true;};
+function zoomAtCenter(f){if(!$('focusView').hidden){focusScale=Math.max(.08,Math.min(4,(focusScale||1)*f));applyFocusScale();return;}const w=toWorld(W/2,H/2);scale=Math.max(.12,Math.min(4,scale*f));tx=W/2-w.x*scale;ty=H/2-w.y*scale;}$('zin').onclick=()=>zoomAtCenter(1.2);$('zout').onclick=()=>zoomAtCenter(1/1.2);$('zfit').onclick=()=>{if(!$('focusView').hidden){focusScale=null;applyFocusScale();}else needFit=true;};
 let connectionView='activities';
 function syncConnectionControl(root){
   $('focusThirdControl').style.display=root&&root.kind!=='act'?'flex':'none';
@@ -350,6 +350,14 @@ function highlightIds(id){
   return new Set([id,...(connectionView==='full'?direct:[]),...endpoints]);
 }
 
+let focusScale=null;
+function applyFocusScale(){
+  const panel=$('focusView'),svg=panel.querySelector('svg');if(!svg)return;
+  const width=Number(svg.getAttribute('width')),height=Number(svg.getAttribute('height'));
+  svg.setAttribute('viewBox',`0 0 ${width} ${height}`);
+  if(focusScale===null)focusScale=Math.min(1,(panel.clientWidth-8)/width,(panel.clientHeight-8)/height);
+  svg.style.width=(width*focusScale)+'px';svg.style.height=(height*focusScale)+'px';
+}
 function closeFocus(){
   $('main').classList.remove('is-focused');
   $('focusView').hidden=true;
@@ -383,7 +391,7 @@ function renderFocus(){
   for(const row of positions)svg+=`<path d="M ${xRoot} ${yRoot} C ${xRoot+80} ${yRoot}, ${xNode-80} ${row.y}, ${xNode} ${row.y}" fill="none" stroke="${root.kind==='kw'||row.n.kind==='kw'?'#059669':'#2563eb'}" stroke-opacity=".65" stroke-width=".9"/>`;
   svg+='<g data-focus-root="true">'+shape(root,xRoot,yRoot)+text(rootLines,xRoot-25,yRoot-(rootLines.length-1)*(font*1.15+5)/2+font*.35,font*1.15,true,'end')+'</g>';
   for(const row of positions)svg+=`<g data-focus-node="${esc(row.n.id)}">${shape(row.n,xNode,row.y)}${text(row.lines,xText,row.y-(row.lines.length-1)*lineHeight/2+font*.35,font)}</g>`;
-  panel.innerHTML=svg+'</svg>';
+  panel.innerHTML=svg+'</svg>';applyFocusScale();
 }
 function renderThreeFocus(root){
   const panel=$('focusView'),width=Math.max(1180,panel.clientWidth),font=Math.max(13,Number($('labelSize').value)),lh=font+5;
@@ -409,13 +417,14 @@ function renderThreeFocus(root){
   svg+=`<g data-focus-root="true">${root.kind==='dept'?`<path d="M ${xRoot} ${yRoot-13} l 13 13 l -13 13 l -13 -13 Z" fill="#2563eb"/>`:`<circle cx="${xRoot}" cy="${yRoot}" r="10" fill="#10b981"/>`}`+label(wrap(root.label,160,true),xRoot-25,yRoot,true)+'</g>';
   for(const row of middle)svg+=`<g data-focus-node="${esc(row.n.id)}"><rect x="${xText-5}" y="${row.y-row.h/2+4}" width="${middleWidth+12}" height="${row.h-8}" fill="#f7f8fa" fill-opacity="0.25"/><circle cx="${xMiddle}" cy="${row.y}" r="6" fill="${TYPECOL[row.n.atype]||COL.act}"/>${label(row.lines,xText,row.y)}</g>`;
   for(const row of right)svg+=`<g data-focus-topic="${esc(row.n.id)}">${row.n.kind==='dept'?`<path d="M ${xThird} ${row.y-10} l 10 10 l -10 10 l -10 -10 Z" fill="#2563eb"/>`:`<circle cx="${xThird}" cy="${row.y}" r="8" fill="#10b981"/>`}${label(row.lines,xThird+18,row.y)}</g>`;
-  panel.innerHTML=svg+'</svg>';
+  panel.innerHTML=svg+'</svg>';applyFocusScale();
 }
 $('focusView').addEventListener('click',e=>{if(!e.target.closest('[data-focus-node],[data-focus-topic],[data-focus-root]'))closeFocus();});
 $('connectionView').addEventListener('change',e=>{connectionView=e.target.value;if(selected){const highlighted=highlightIds(selected);allNodes.forEach(n=>n.hi=highlighted.has(n.id));}if(!$('focusView').hidden)renderFocus();});
 $('isolateSelection').addEventListener('click',()=>{
   if(!$('focusView').hidden){closeFocus();return;}
   if(!selected)return;
+  focusScale=null;
   $('details').style.display='none';$('tooltip').style.display='none';hoverNode=null;
   $('main').classList.add('is-focused');$('focusView').hidden=false;$('isolateSelection').setAttribute('aria-pressed','true');
   $('isolateSelection').querySelector('span').textContent='Atgriezties tīklā';
@@ -425,7 +434,7 @@ $("labelSize").addEventListener("input",e=>{e.target.setAttribute("aria-valuetex
 function selectionURL(){
   const root=nodes.get(selected);
   // Use record IDs rather than array positions, so links survive data reordering.
-  const state={v:1,node:root?{kind:root.kind,id:root.kind==='act'?root.record.id:root.label}:null,unit:focusDept==='all'?null:nodes.get(focusDept).label,view:connectionView,layout:mode,focus:!$('focusView').hidden,size:Number($('labelSize').value),labels:$('forceLabels').value,hidden:['dept','act','kw'].filter(kind=>!$('t-'+kind).checked),types:TYPES.filter(type=>!typeState[type]),relations:$('t-rel').checked};
+  const state={v:1,node:root?{kind:root.kind,id:root.kind==='act'?root.record.id:root.label}:null,unit:focusDept==='all'?null:nodes.get(focusDept).label,view:connectionView,layout:mode,focus:!$('focusView').hidden,zoom:focusScale,size:Number($('labelSize').value),labels:$('forceLabels').value,hidden:['dept','act','kw'].filter(kind=>!$('t-'+kind).checked),types:TYPES.filter(type=>!typeState[type]),relations:$('t-rel').checked};
   const url=new URL(location.protocol==='file:'?'https://dhc.lu.lv/dh-hzf/HZF_DH_tikls.html':location.href);
   url.search='';url.searchParams.set('lang',DHI18n.language);url.hash=new URLSearchParams({atlase:JSON.stringify(state)}).toString();return url.href;
 }
@@ -448,7 +457,7 @@ function restoreSelectionURL(){
   for(const type of TYPES)typeState[type]=!Array.isArray(state.types)||!state.types.includes(type);
   document.querySelectorAll('#typeFilters input').forEach((input,i)=>{input.checked=typeState[TYPES[i]];});
   $('t-rel').checked=state.relations===true;
-  rebuild();const root=findNode(state.node);if(root?.vis){select(root);$('details').style.display='none';if(state.focus)$('isolateSelection').click();}
+  rebuild();const root=findNode(state.node);if(root?.vis){select(root);$('details').style.display='none';if(state.focus){$('isolateSelection').click();if(Number.isFinite(state.zoom)&&state.zoom>=.08&&state.zoom<=4){focusScale=state.zoom;applyFocusScale();}}}
 }
 resize();rebuild();buildList();restoreSelectionURL();requestAnimationFrame(loop);
 </script>
