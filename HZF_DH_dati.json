@@ -2106,7 +2106,9 @@
         "kultūras mantojums un digitalizācija",
         "digitālie valodas resursi un infrastruktūra",
         "datubāze",
-        "tekstu korpuss"
+        "tekstu korpuss",
+        "DH infrastruktūras un datu pārvaldība",
+        "Kartēšana un telpiskā analīze"
       ],
       "sourceSheet": "Digitālie resursi",
       "sourceRow": 23,
@@ -2128,7 +2130,9 @@
         "corpus",
         "lex",
         "speech",
-        "archive"
+        "archive",
+        "infra",
+        "map"
       ],
       "description": "Lībiešu valodas un kultūras resursu platforma ar strukturētiem valodas, arhīvu un kultūras datiem.",
       "affiliationVerified": true,
