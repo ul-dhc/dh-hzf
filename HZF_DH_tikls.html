@@ -77,7 +77,7 @@ a,a:visited{color:#2563eb}select,.btn,.lg,#details,#zoom button,#collapseR,#reop
     <div class="sub"><a href="index.html" style="display:inline-block;margin-bottom:8px">← Sākums</a> <a href="par-kartejumu.html" style="display:inline-block;margin-left:10px;font-size:12px">Par kartējumu</a> <a href="ieteikumi.html" style="margin-left:10px;font-size:12px">Ieteikumi</a><br><a href="HZF_DH_karte.html">DH kopaina</a> · <strong>Aktivitāšu tīkls</strong> · <a href="HZF_DH_ekspertize.html">Ekspertīzes jomas</a><br><br>Atjaunināti dati · 08.11.2026.<br></div>
     <button id="reopenR" type="button" aria-controls="rpanel" aria-expanded="false">☰ Atvērt aktivitāšu sarakstu</button>
     <button id="isolateSelection" type="button" disabled aria-pressed="false" title="Vispirms izvēlieties mezglu tīklā"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5"/><circle cx="12" cy="12" r="4"/></svg><span>Izcelt atlasi</span></button>
-    <label id="focusThirdControl" class="toggle" style="display:none;margin:0 16px 16px"><input id="focusThird" type="checkbox"> Rādīt arī DH jomas</label>
+    <label id="focusThirdControl" style="display:none;flex-direction:column;gap:8px;margin:0 16px 16px">Saikņu skats<select id="connectionView" aria-label="Saikņu skats"></select></label>
     <div class="section offer-nav"><h2>Piedāvājums</h2><a href="HZF_DH_piedavajums.html?sadala=studies">Studijas un mācības →</a><a href="HZF_DH_piedavajums.html?sadala=projects">Projekti →</a><a href="HZF_DH_piedavajums.html?sadala=resources">Resursi un rīki →</a></div><div class="section"><h2>Izkārtojums</h2>
       <label class="toggle"><input type="radio" name="layout" value="hier" checked> Hierarhisks (trīs kolonnas)</label>
       <label class="toggle"><input type="radio" name="layout" value="force"> Spēka (brīvs)</label>
@@ -203,7 +203,7 @@ function draw(){
   ctx.setTransform(DPR,0,0,DPR,0,0);ctx.clearRect(0,0,W,H);ctx.save();ctx.beginPath();ctx.rect(0,96,W,H-96);ctx.clip();
   ctx.setTransform(DPR*scale,0,0,DPR*scale,tx*DPR,ty*DPR);
   const vis=allNodes.filter(n=>n.vis);
-  const activeId=selected||hoverNode?.id,highlighted=activeId?highlightIds(activeId):null;const near=n=>!activeId||highlighted.has(n.id);const activeEdge=e=>Boolean(activeId&&((e.a===activeId||e.b===activeId)||(showRelatedTopics&&nodes.get(activeId).kind==='dept'&&highlighted.has(e.a)&&highlighted.has(e.b)&&nodes.get(e.b).kind==='kw')));
+  const activeId=selected||hoverNode?.id,highlighted=activeId?highlightIds(activeId):null;const near=n=>!activeId||highlighted.has(n.id);const activeEdge=e=>Boolean(activeId&&!(connectionView==='direct'&&nodes.get(activeId).kind!=='act')&&((e.a===activeId||e.b===activeId)||(connectionView==='full'&&nodes.get(activeId).kind!=='act'&&highlighted.has(e.a)&&highlighted.has(e.b))));
   // Paint muted edges and nodes first, then active edges and nodes.
   for(const foreground of [false,true]){
   // structural edges
@@ -217,6 +217,11 @@ function draw(){
   if($('t-rel').checked){ctx.setLineDash([5/scale,4/scale]);ctx.lineWidth=.8/scale;
     for(const e of relEdges){if(activeEdge(e)!==foreground)continue;const a=nodes.get(e.a),b=nodes.get(e.b);if(!a.vis||!b.vis)continue;let on=true;if(activeId)on=(e.a===activeId||e.b===activeId);ctx.strokeStyle=on?'rgba(217,70,239,.65)':'rgba(217,70,239,.08)';const mx=(a.x+b.x)/2,my=(a.y+b.y)/2,off=Math.hypot(b.x-a.x,b.y-a.y)*0.18;ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.quadraticCurveTo(mx,my-off,b.x,b.y);ctx.stroke();}
     ctx.setLineDash([]);}
+  // Two-column summary links are derived from the same visible activities.
+  if(foreground&&activeId&&connectionView==='direct'&&nodes.get(activeId).kind!=='act'){
+    const root=nodes.get(activeId);ctx.setLineDash([]);ctx.lineWidth=.9/scale;ctx.strokeStyle='rgba(5,150,105,.7)';
+    for(const id of linkedEndpoints(activeId)){const target=nodes.get(id);ctx.beginPath();ctx.moveTo(root.x,root.y);ctx.bezierCurveTo(root.x+(target.x-root.x)*.4,root.y,root.x+(target.x-root.x)*.6,target.y,target.x,target.y);ctx.stroke();}
+  }
   // nodes
   for(const n of vis){if(Boolean(activeId&&near(n))!==foreground)continue;const dim=activeId&&!near(n);const c=dim?'#e5e7eb':(n.kind==='act'?(TYPECOL[n.atype]||COL.act):COL[n.kind]);const r=radius(n);ctx.fillStyle=c;if(n.kind==='dept'){ctx.save();ctx.translate(n.x,n.y);ctx.rotate(Math.PI/4);ctx.fillRect(-r,-r,r*2,r*2);if(focusDept!=='all'&&n.id===focusDept){ctx.lineWidth=3.5/scale;ctx.strokeStyle='#1e3a8a';ctx.strokeRect(-r,-r,r*2,r*2);}if(n===hoverNode){ctx.lineWidth=2/scale;ctx.strokeStyle="#2563eb";const pad=3/scale;ctx.strokeRect(-r-pad,-r-pad,(r+pad)*2,(r+pad)*2);}ctx.restore();}else{ctx.beginPath();ctx.arc(n.x,n.y,r,0,Math.PI*2);ctx.fill();if(n===hoverNode){ctx.beginPath();ctx.arc(n.x,n.y,r+4/scale,0,Math.PI*2);ctx.strokeStyle="#2563eb";ctx.lineWidth=2/scale;ctx.stroke();}}}
   }
@@ -285,7 +290,7 @@ window.addEventListener('mousemove',e=>{const r=cv.getBoundingClientRect();const
 window.addEventListener('mouseup',()=>{if(mode==='force'&&dragNode&&moved)settleForce();if(dragNode&&!moved)select(dragNode);else if(panning&&!moved){selected=null;clearHi();$('details').style.display='none';}dragNode=null;panning=false;cv.classList.remove('grabbing');downPos=null;});
 cv.addEventListener('wheel',e=>{e.preventDefault();const r=cv.getBoundingClientRect();const sx=e.clientX-r.left,sy=e.clientY-r.top;const w=toWorld(sx,sy);const f=e.deltaY<0?1.12:1/1.12;scale=Math.max(0.12,Math.min(4,scale*f));tx=sx-w.x*scale;ty=sy-w.y*scale;},{passive:false});
 
-function select(n){if(selected!==n.id){showRelatedTopics=false;$('focusThird').checked=false;}$('focusThirdControl').style.display=n.kind==='dept'?'flex':'none';$("isolateSelection").disabled=false;$("isolateSelection").title="Sakārtot atlasīto mezglu un tā saiknes";selected=n.id;const nb=adj.get(n.id),highlighted=highlightIds(n.id);allNodes.forEach(m=>m.hi=highlighted.has(m.id));$("tooltip").style.display="none";$("showActivities").hidden=n.kind!=="kw";if(n.kind==="kw"){$("details").style.display="none";$("showActivities").textContent="Skatīt aktivitātes ("+[...nb].filter(id=>nodes.get(id).vis&&nodes.get(id).kind==="act").length+")";}else showDetails(n);if(!$("focusView").hidden)renderFocus();}
+function select(n){syncConnectionControl(n);$("isolateSelection").disabled=false;$("isolateSelection").title="Sakārtot atlasīto mezglu un tā saiknes";selected=n.id;const nb=adj.get(n.id),highlighted=highlightIds(n.id);allNodes.forEach(m=>m.hi=highlighted.has(m.id));$("tooltip").style.display="none";$("showActivities").hidden=n.kind!=="kw";if(n.kind==="kw"){$("details").style.display="none";$("showActivities").textContent="Skatīt aktivitātes ("+[...nb].filter(id=>nodes.get(id).vis&&nodes.get(id).kind==="act").length+")";}else showDetails(n);if(!$("focusView").hidden)renderFocus();}
 $("showActivities").onclick=()=>{const n=nodes.get(selected);if(n?.kind==="kw")showDetails(n);};
 function centerOn(n){scale=Math.max(scale,0.7);tx=W/2-n.x*scale;ty=H/2-n.y*scale;}
 function showDetails(n){const d=$('details');const kindLabel={dept:'Struktūrvienība',act:n.atype,kw:'DH tēma'}[n.kind];const col={dept:COL.dept,act:(TYPECOL[n.atype]||COL.act),kw:COL.kw}[n.kind];
@@ -322,20 +327,37 @@ $('t-rel').addEventListener('change',()=>{});
 $('deptFocus').addEventListener('change',e=>{focusDept=e.target.value;rebuild();});
 $('reset').addEventListener('click',()=>{$('t-dept').checked=$('t-act').checked=$('t-kw').checked=true;$('t-rel').checked=false;TYPES.forEach(t=>typeState[t]=true);document.querySelectorAll('#typeFilters input').forEach(c=>c.checked=true);focusDept='all';$('deptFocus').value='all';selected=null;clearHi();$('details').style.display='none';rebuild();});
 function zoomAtCenter(f){const w=toWorld(W/2,H/2);scale=Math.max(.12,Math.min(4,scale*f));tx=W/2-w.x*scale;ty=H/2-w.y*scale;}$('zin').onclick=()=>zoomAtCenter(1.2);$('zout').onclick=()=>zoomAtCenter(1/1.2);$('zfit').onclick=()=>{needFit=true;};
-let showRelatedTopics=false;
-function highlightIds(id){const direct=adj.get(id)||new Set(),ids=new Set([id,...direct]);if(showRelatedTopics&&nodes.get(id)?.kind==='dept'){for(const activity of direct){if(nodes.get(activity)?.kind!=='act'||!nodes.get(activity).vis)continue;for(const next of adj.get(activity)||[])if(nodes.get(next)?.kind==='kw'&&nodes.get(next).vis)ids.add(next);}}return ids;}
+let connectionView='activities';
+function syncConnectionControl(root){
+  $('focusThirdControl').style.display=root&&root.kind!=='act'?'flex':'none';
+  const labels=root?.kind==='kw'?['DH joma → aktivitātes','DH joma → aktivitātes → struktūrvienības','DH joma → struktūrvienības']:['Struktūrvienība → aktivitātes','Struktūrvienība → aktivitātes → DH jomas','Struktūrvienība → DH jomas'];
+  $('connectionView').innerHTML=['activities','full','direct'].map((value,i)=>`<option value="${value}">${esc(DHI18n.t(labels[i]))}</option>`).join('');
+  $('connectionView').value=connectionView;
+}
+function linkedEndpoints(id){
+  const root=nodes.get(id),targetKind=root?.kind==='dept'?'kw':root?.kind==='kw'?'dept':null;
+  const result=new Set();
+  if(targetKind)for(const activity of adj.get(id)||[]){if(nodes.get(activity)?.kind!=='act'||!nodes.get(activity).vis)continue;for(const next of adj.get(activity)||[])if(nodes.get(next)?.kind===targetKind&&nodes.get(next).vis)result.add(next);}
+  return result;
+}
+function highlightIds(id){
+  const direct=adj.get(id)||new Set(),root=nodes.get(id);
+  if(root?.kind==='act'||connectionView==='activities')return new Set([id,...direct]);
+  const endpoints=linkedEndpoints(id);
+  return new Set([id,...(connectionView==='full'?direct:[]),...endpoints]);
+}
 
 function closeFocus(){
   $('main').classList.remove('is-focused');
   $('focusView').hidden=true;
-  $('focusThirdControl').style.display=nodes.get(selected)?.kind==='dept'?'flex':'none';$('focusThird').checked=showRelatedTopics;
+  syncConnectionControl(nodes.get(selected));
   $('isolateSelection').setAttribute('aria-pressed','false');
   $('isolateSelection').querySelector('span').textContent='Izcelt atlasi';
 }
 function renderFocus(){
   const root=nodes.get(selected);if(!root)return closeFocus();
-  $('focusThirdControl').style.display=root.kind==='dept'?'flex':'none';$('focusThird').checked=showRelatedTopics;
-  if(root.kind==='dept'&&$('focusThird').checked)return renderThreeFocus(root);
+  syncConnectionControl(root);
+  if(root.kind!=='act'&&connectionView==='full')return renderThreeFocus(root);
   const panel=$('focusView'),width=Math.max(760,panel.clientWidth),font=Math.max(13,Number($('labelSize').value)),lineHeight=font+5;
   const xRoot=230,xNode=Math.max(400,Math.round(width*.46)),xText=xNode+20,textWidth=Math.min(560,width-xText-36);
   function wrap(text,size,maxWidth,bold=false){
@@ -345,7 +367,7 @@ function renderFocus(){
     for(const word of text.split(/\s+/)){const next=line?line+' '+word:word;if(line&&ctx.measureText(next).width>maxWidth){lines.push(line);line=word;}else line=next;}
     if(line)lines.push(line);ctx.restore();return lines;
   }
-  const related=[...adj.get(root.id)].map(id=>nodes.get(id)).filter(n=>n.vis)
+  const related=[...(root.kind!=='act'&&connectionView==='direct'?linkedEndpoints(root.id):adj.get(root.id))].map(id=>nodes.get(id)).filter(n=>n.vis)
     .sort((a,b)=>(a.kind==='act'?(a.atype||''):a.kind).localeCompare(b.kind==='act'?(b.atype||''):b.kind,'lv')||a.label.localeCompare(b.label,'lv'));
   const rows=related.map(n=>{const lines=wrap(n.label,font,textWidth);return {n,lines,height:Math.max(44,lines.length*lineHeight+22)};});
   const contentHeight=rows.reduce((sum,r)=>sum+r.height,0),height=Math.max(panel.clientHeight,contentHeight+64),top=(height-contentHeight)/2,yRoot=height/2;
@@ -369,25 +391,25 @@ function renderThreeFocus(root){
     const lines=[];let line='';for(const word of label.split(/\s+/)){const next=line?line+' '+word:word;if(line&&ctx.measureText(next).width>max){lines.push(line);line=word;}else line=next;}if(line)lines.push(line);ctx.restore();return lines;
   }
   const activities=[...adj.get(root.id)].map(id=>nodes.get(id)).filter(n=>n.vis&&n.kind==='act').sort((a,b)=>a.atype.localeCompare(b.atype,'lv')||a.label.localeCompare(b.label,'lv'));
-  const topics=[...new Set(activities.flatMap(n=>[...adj.get(n.id)].filter(id=>nodes.get(id).kind==='kw')))].map(id=>nodes.get(id)).sort((a,b)=>a.label.localeCompare(b.label,'lv'));
+  const topics=[...linkedEndpoints(root.id)].map(id=>nodes.get(id)).sort((a,b)=>a.label.localeCompare(b.label,'lv'));
   const makeRows=(list,max)=>list.map(n=>{const lines=wrap(n.label,max);return {n,lines,h:Math.max(48,lines.length*lh+24)};});
   const middle=makeRows(activities,middleWidth),right=makeRows(topics,210),sum=rows=>rows.reduce((v,r)=>v+r.h,0);
   const height=Math.max(panel.clientHeight,sum(middle)+100,sum(right)+100),yRoot=(height+48)/2;
   for(const rows of [middle,right]){let y=64+(height-80-sum(rows))/2;for(const row of rows){row.y=y+row.h/2;y+=row.h;}}
   const topicRows=new Map(right.map(r=>[r.n.id,r]));
   function label(lines,x,y,bold=false){const size=bold?font*1.15:font;return `<text data-no-translate x="${x}" y="${y-(lines.length-1)*(size+5)/2+size*.35}" font-family="-apple-system,Segoe UI,Roboto,sans-serif" font-size="${size}" font-weight="${bold?600:400}" fill="${bold?'#1e3a8a':'#374151'}" text-anchor="${bold?'end':'start'}">${lines.map((line,i)=>`<tspan x="${x}" dy="${i?size+5:0}">${esc(line)}</tspan>`).join('')}</text>`;}
-  let svg=`<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" role="img" aria-label="Nodaļa, aktivitātes un DH jomas"><g font-family="-apple-system,Segoe UI,sans-serif" font-size="11" font-weight="600" fill="#64748b"><text x="24" y="30">STRUKTŪRVIENĪBA</text><text x="${xMiddle}" y="30">AKTIVITĀTES</text><text x="${xThird}" y="30">DH JOMAS</text></g>`;
+  let svg=`<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" role="img" aria-label="${esc(root.label)}"><g font-family="-apple-system,Segoe UI,sans-serif" font-size="11" font-weight="600" fill="#64748b"><text x="24" y="30">${DHI18n.t(root.kind==='dept'?'STRUKTŪRVIENĪBA':'DH JOMA')}</text><text x="${xMiddle}" y="30">AKTIVITĀTES</text><text x="${xThird}" y="30">${DHI18n.t(root.kind==='dept'?'DH JOMAS':'STRUKTŪRVIENĪBAS')}</text></g>`;
   for(const row of middle){
-    svg+=`<path d="M ${xRoot} ${yRoot} C ${xRoot+55} ${yRoot}, ${xMiddle-55} ${row.y}, ${xMiddle} ${row.y}" fill="none" stroke="#2563eb" stroke-opacity=".65" stroke-width=".9"/>`;
-    for(const id of adj.get(row.n.id)){const target=topicRows.get(id);if(!target)continue;const start=xText+middleWidth+16,laneY=row.y+row.h/2-5;svg+=`<path data-focus-topic-edge="true" d="M ${xMiddle} ${row.y} H ${xMiddle+10} V ${laneY} H ${start} C ${start+60} ${laneY}, ${xThird-60} ${target.y}, ${xThird} ${target.y}" fill="none" stroke="#059669" stroke-opacity=".55" stroke-width=".8"/>`;}
+    svg+=`<path d="M ${xRoot} ${yRoot} C ${xRoot+55} ${yRoot}, ${xMiddle-55} ${row.y}, ${xMiddle} ${row.y}" fill="none" stroke="${root.kind==='kw'?'#059669':'#2563eb'}" stroke-opacity=".65" stroke-width=".9"/>`;
+    for(const id of adj.get(row.n.id)){const target=topicRows.get(id);if(!target)continue;const start=xText+middleWidth+16,laneY=row.y+row.h/2-5;svg+=`<path data-focus-topic-edge="true" d="M ${xMiddle} ${row.y} H ${xMiddle+10} V ${laneY} H ${start} C ${start+60} ${laneY}, ${xThird-60} ${target.y}, ${xThird} ${target.y}" fill="none" stroke="${root.kind==='kw'?'#2563eb':'#059669'}" stroke-opacity=".55" stroke-width=".8"/>`;}
   }
-  svg+=`<g data-focus-root="true"><path d="M ${xRoot} ${yRoot-13} l 13 13 l -13 13 l -13 -13 Z" fill="#2563eb"/>`+label(wrap(root.label,160,true),xRoot-25,yRoot,true)+'</g>';
+  svg+=`<g data-focus-root="true">${root.kind==='dept'?`<path d="M ${xRoot} ${yRoot-13} l 13 13 l -13 13 l -13 -13 Z" fill="#2563eb"/>`:`<circle cx="${xRoot}" cy="${yRoot}" r="10" fill="#10b981"/>`}`+label(wrap(root.label,160,true),xRoot-25,yRoot,true)+'</g>';
   for(const row of middle)svg+=`<g data-focus-node="${esc(row.n.id)}"><rect x="${xText-5}" y="${row.y-row.h/2+4}" width="${middleWidth+12}" height="${row.h-8}" fill="#f7f8fa" fill-opacity="0.25"/><circle cx="${xMiddle}" cy="${row.y}" r="6" fill="${TYPECOL[row.n.atype]||COL.act}"/>${label(row.lines,xText,row.y)}</g>`;
-  for(const row of right)svg+=`<g data-focus-topic="${esc(row.n.id)}"><circle cx="${xThird}" cy="${row.y}" r="8" fill="#10b981"/>${label(row.lines,xThird+18,row.y)}</g>`;
+  for(const row of right)svg+=`<g data-focus-topic="${esc(row.n.id)}">${row.n.kind==='dept'?`<path d="M ${xThird} ${row.y-10} l 10 10 l -10 10 l -10 -10 Z" fill="#2563eb"/>`:`<circle cx="${xThird}" cy="${row.y}" r="8" fill="#10b981"/>`}${label(row.lines,xThird+18,row.y)}</g>`;
   panel.innerHTML=svg+'</svg>';
 }
 $('focusView').addEventListener('click',e=>{if(!e.target.closest('[data-focus-node],[data-focus-topic],[data-focus-root]'))closeFocus();});
-$('focusThird').addEventListener('change',e=>{showRelatedTopics=e.target.checked;if(selected){const highlighted=highlightIds(selected);allNodes.forEach(n=>n.hi=highlighted.has(n.id));}if(!$('focusView').hidden)renderFocus();});
+$('connectionView').addEventListener('change',e=>{connectionView=e.target.value;if(selected){const highlighted=highlightIds(selected);allNodes.forEach(n=>n.hi=highlighted.has(n.id));}if(!$('focusView').hidden)renderFocus();});
 $('isolateSelection').addEventListener('click',()=>{
   if(!$('focusView').hidden){closeFocus();return;}
   if(!selected)return;

@@ -1,5 +1,13 @@
 // English translations. Latvian source strings remain the stable data and filter values.
 window.DH_EN = {
+  "Saikņu skats": "Connection view",
+  "Struktūrvienība → aktivitātes": "Unit → activities",
+  "Struktūrvienība → aktivitātes → DH jomas": "Unit → activities → DH areas",
+  "Struktūrvienība → DH jomas": "Unit → DH areas",
+  "DH joma → aktivitātes": "DH area → activities",
+  "DH joma → aktivitātes → struktūrvienības": "DH area → activities → units",
+  "DH joma → struktūrvienības": "DH area → units",
+  "DH JOMA": "DH AREA",
   "Datu kopu šobrīd nevar atvērt": "The dataset cannot currently be accessed",
   "Igaunijas Valodas institūta veidota un uzturēta elektroniska vārdnīca. Eiropas valodu nodaļas iesaiste ir saturiska – vārdnīcas šķirkļu veidošana un pilnveide.": "An electronic dictionary created and maintained by the Institute of the Estonian Language. The Department of European Languages contributes to the content by compiling and improving dictionary entries.",
   "HZF digitālo humanitāro zinātņu aktivitāšu tīkls": "Digital Humanities Activity Network at the UL Faculty of Humanities",
