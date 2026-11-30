@@ -1,5 +1,9 @@
 // English translations. Latvian source strings remain the stable data and filter values.
 window.DH_EN = {
+  "Kopēt saiti uz atlasi": "Copy link to selection",
+  "Saite uz atlasi": "Link to selection",
+  "Saite nokopēta": "Link copied",
+  "Nokopējiet saiti no lauka": "Copy the link from the field",
   "Saikņu skats": "Connection view",
   "Struktūrvienība → aktivitātes": "Unit → activities",
   "Struktūrvienība → aktivitātes → DH jomas": "Unit → activities → DH areas",
