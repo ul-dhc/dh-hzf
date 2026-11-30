@@ -339,7 +339,7 @@
     },
     {
       "id": "P10",
-      "name": "Vācu-baltu–vācu-igauņu-latviešu valodu vārdnīca",
+      "name": "Baltvācu-vācu-igauņu-latviešu valodu vārdnīca",
       "type": "Projekts",
       "depts": [
         "Eiropas valodu nodaļa"
@@ -348,7 +348,7 @@
         "Eiropas valodu nodaļa"
       ],
       "roles": {
-        "Eiropas valodu nodaļa": "Struktūrvienības norādīta saikne"
+        "Eiropas valodu nodaļa": "Saturiska līdzdalība vārdnīcas šķirkļu veidošanā un pilnveidē"
       },
       "kws": [
         "elektroniskā vārdnīca",
@@ -373,13 +373,13 @@
       "availability": "",
       "linkStatus": "",
       "linkNote": "",
-      "affiliation": "",
+      "affiliation": "Resursu veido un uztur Igaunijas Valodas institūts; Eiropas valodu nodaļai ir saturiska iesaiste.",
       "layer": "research",
       "areas": [
         "lex"
       ],
       "periodNote": "Excel norādīti 2016–2019; nodaļas veidne apraksta līdzdalību kopš 2016. gada arī šobrīd. Periods jāprecizē.",
-      "description": "Elektroniskas vārdnīcas šķirkļu veidošana un pilnveide.",
+      "description": "Igaunijas Valodas institūta veidota un uzturēta elektroniska vārdnīca. Eiropas valodu nodaļas iesaiste ir saturiska – vārdnīcas šķirkļu veidošana un pilnveide.",
       "affiliationVerified": false,
       "affiliationEvidence": "Piederības norāde projekta avotā nav atsevišķi pārbaudīta."
     },
@@ -2427,9 +2427,9 @@
       ],
       "period": "",
       "lifecycle": "",
-      "availability": "Publiski pieejami dati",
-      "linkStatus": "",
-      "linkNote": "DOI atver Zenodo jaunāko versiju 17545241. Ieraksts un failu saraksts pārlūkā pieejami; automatizētā pieprasījuma 403 nav resursa nedarbošanās.",
+      "availability": "Datu kopu šobrīd nevar atvērt",
+      "linkStatus": "Datu kopu šobrīd nevar atvērt",
+      "linkNote": "Datu kopas faili norādītajā saitē šobrīd nav pieejami.",
       "affiliation": "Pārbaudītajā Zenodo aprakstā un izvērstajās autoru piederībās nav HZF vai Latvijas vēstures institūta norādes. Saikne no research.lu.lv ir ārējs pamatojums, ne piederības norāde pašā resursā.",
       "layer": "research",
       "areas": [

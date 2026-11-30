@@ -1,5 +1,7 @@
 // English translations. Latvian source strings remain the stable data and filter values.
 window.DH_EN = {
+  "Datu kopu šobrīd nevar atvērt": "The dataset cannot currently be accessed",
+  "Igaunijas Valodas institūta veidota un uzturēta elektroniska vārdnīca. Eiropas valodu nodaļas iesaiste ir saturiska – vārdnīcas šķirkļu veidošana un pilnveide.": "An electronic dictionary created and maintained by the Institute of the Estonian Language. The Department of European Languages contributes to the content by compiling and improving dictionary entries.",
   "HZF digitālo humanitāro zinātņu aktivitāšu tīkls": "Digital Humanities Activity Network at the UL Faculty of Humanities",
   "Sākums": "Home",
   "Par kartējumu": "About the Mapping",
@@ -341,7 +343,7 @@ window.DH_EN = {
   "Valodu korpusu, runas un mākslīgā intelekta risinājumu izstrāde.": "Development of language corpora, speech technologies and artificial intelligence solutions.",
   "NAMS. Latviskā identitāte un zināšanu stratēģijas kā sabiedrības noturības resurss": "NAMS. Latvian Identity and Knowledge Strategies as a Resource for Societal Resilience",
   "Teiku digitālās platformas attīstīšana projekta ietvaros.": "Development of the Teikas digital platform within the project.",
-  "Vācu-baltu–vācu-igauņu-latviešu valodu vārdnīca": "Baltic German–German–Estonian–Latvian Dictionary",
+  "Baltvācu-vācu-igauņu-latviešu valodu vārdnīca": "Baltic German–German–Estonian–Latvian Dictionary",
   "Elektroniskas vārdnīcas šķirkļu veidošana un pilnveide.": "Creation and improvement of entries in an electronic dictionary.",
   "Institutum Herderianum Rigense: Herdera institūts Rīgā kā zinātnes tīkls Eiropas zinātnes tīklojumā": "Institutum Herderianum Rigense: The Herder Institute in Riga as a Scholarly Network within European Research Networks",
   "Zinātnes vēstures materiālu strukturēšana HeInRi datubāzē.": "Structuring materials on the history of scholarship in the HeInRi database.",
